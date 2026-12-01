@@ -64,6 +64,9 @@ header.top{background:var(--surface);border-bottom:1px solid var(--line)}
 nav.tabs{max-width:1500px;margin:0 auto;padding:14px 24px 0;display:flex;gap:8px;flex-wrap:wrap}
 nav.tabs button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-family:var(--font-d);font-weight:800;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
 nav.tabs button .n{background:var(--line2);border-radius:999px;padding:1px 8px;font-size:12px;color:var(--grafite);font-variant-numeric:tabular-nums}
+nav.tabs button .n.pend{background:var(--amarelo);color:var(--grafite)}
+nav.tabs button .n.pend.zero{background:var(--verde-bg);color:#1F7A44}
+nav.tabs button .tot{font-size:11px;color:var(--muted);font-weight:600;margin-left:-2px}
 nav.tabs button.on{color:var(--grafite);border-color:var(--grafite)}
 nav.tabs button.on[data-tab=rem]{border-color:var(--turquesa);background:var(--turquesa-bg)}
 nav.tabs button.on[data-tab=novas]{border-color:var(--magenta);background:var(--magenta-bg)}
@@ -241,8 +244,8 @@ select.st.r-quitado{background:var(--verde-bg);color:#1F7A44;border-color:var(--
   </header>
 
   <nav class="tabs">
-    <button data-tab="rem" class="on">Rematrículas <span class="n" id="n-rem">0</span></button>
-    <button data-tab="novas">Novas Matrículas <span class="n" id="n-novas">0</span></button>
+    <button data-tab="rem" class="on" title="Pendentes de rematrícula (sem contar rematriculados e desistentes) · total de alunos">Rematrículas <span class="n pend" id="n-rem">0</span><span class="tot" id="n-rem-tot"></span></button>
+    <button data-tab="novas" title="Leads em andamento (sem contar matrículas efetivadas e desistentes) · total de leads">Novas Matrículas <span class="n pend" id="n-novas">0</span><span class="tot" id="n-novas-tot"></span></button>
     <button data-tab="turmas">Turmas 2027 <span class="n" id="n-turmas">0</span></button>
     <button data-tab="reneg">Renegociação <span class="n" id="n-reneg">0</span></button>
   </nav>
@@ -585,8 +588,10 @@ function onCellClick(e){
 // ===================== RENDER =====================
 function render(){
   if(isEditing()){ S.dirty=true; return; }
-  $('#n-rem').textContent = S.alunos.length;
-  $('#n-novas').textContent = S.leads.filter(l=>l.status!=='Desistente').length;
+  const remPend = S.alunos.filter(a=>!a.rematriculado&&!a.desistente).length;
+  $('#n-rem').textContent = remPend; $('#n-rem').classList.toggle('zero', remPend===0); $('#n-rem-tot').textContent = 'pendentes · '+S.alunos.length;
+  const nvPend = S.leads.filter(l=>l.status!=='Matrícula efetivada'&&l.status!=='Desistente').length;
+  $('#n-novas').textContent = nvPend; $('#n-novas').classList.toggle('zero', nvPend===0); $('#n-novas-tot').textContent = 'em andamento · '+S.leads.length;
   $('#n-turmas').textContent = S.turmas.length;
   $('#n-reneg').textContent = S.reneg.filter(r=>r.situacao!=='Quitado').length;
   ({rem:renderRem, novas:renderNovas, turmas:renderTurmas, reneg:renderReneg})[S.tab]();
